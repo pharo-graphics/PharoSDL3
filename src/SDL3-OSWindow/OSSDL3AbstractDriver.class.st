@@ -197,6 +197,14 @@ OSSDL3AbstractDriver >> initializeSDL3Library [
 		setHintName: SDL_HINT_NO_SIGNAL_HANDLERS value: '1';
 		setHintName: SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH value: '1'.
 
+	"Enable inline IME preedit (SDL_EVENT_TEXT_EDITING -> OSTextEditingEvent) on
+	Windows (IMM32) and Linux (XIM, IBus, Fcitx), while keeping native OS candidate
+	popups (omit 'candidates'). Ignored on macOS and Wayland, which always emit
+	text editing events."
+	self ffiLibrary
+		setHintName: SDL_HINT_IME_IMPLEMENTED_UI
+		value: 'composition'.
+
 	"We add 'hide_numpad' to SDL_HINT_KEYCODE_OPTIONS´s default value.
 	This way, the numpad keysyms will be translated into their non-numpad versions based on the current NumLock state.
 	For example, SDLK_KP_4 would become SDLK_4 if SDL_KMOD_NUM is set in the event modifiers, and SDLK_LEFT if it is unset."
