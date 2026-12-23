@@ -9,13 +9,6 @@ Class {
 	#tag : 'Core'
 }
 
-{ #category : 'testing' }
-OSSDL3Driver class >> isSuitable [
-	"Answer true if the SDL3 library is available on the current platform."
-
-	^ SDL3Library uniqueInstance isAvailable
-]
-
 { #category : 'accessing' }
 OSSDL3Driver >> newFormRenderer: form backendWindow: aBackendWindow [
 

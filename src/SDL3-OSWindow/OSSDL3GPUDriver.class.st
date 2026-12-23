@@ -13,13 +13,6 @@ Class {
 	#tag : 'Core'
 }
 
-{ #category : 'testing' }
-OSSDL3GPUDriver class >> isSuitable [
-	"Answer true if the SDL3 library is available on the current platform."
-
-	^ SDL3Library uniqueInstance isAvailable
-]
-
 { #category : 'accessing' }
 OSSDL3GPUDriver >> gpuDevice [
 	"Answer the shared SDL3 GPU device"

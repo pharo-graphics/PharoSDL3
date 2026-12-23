@@ -53,6 +53,13 @@ OSSDL3AbstractDriver class >> isAbstract [
 	^ self == OSSDL3AbstractDriver
 ]
 
+{ #category : 'testing' }
+OSSDL3AbstractDriver class >> isSuitable [
+	"Answer true if the SDL3 library is available on the current platform."
+
+	^ SDL3Library uniqueInstance isAvailable
+]
+
 { #category : 'events' }
 OSSDL3AbstractDriver >> afterMainPharoWindowCreated: osWindow [
 
