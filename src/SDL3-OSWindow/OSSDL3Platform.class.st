@@ -24,6 +24,14 @@ OSSDL3Platform >> afterSetWindowTitle: aString onWindow: aOSWindow [
 OSSDL3Platform >> beforeMainPharoWindowClosed: aOSWindow [
 ]
 
+{ #category : 'operations' }
+OSSDL3Platform >> duringHideOrDestroyOf: aBackendWindow do: aBlock [
+	"Evaluate aBlock to hide or destroy aBackendWindow.
+	Subclasses may override to restore OS focus to the next window when required by the platform."
+
+	aBlock value
+]
+
 { #category : 'public' }
 OSSDL3Platform >> initPlatformSpecific [
 ]

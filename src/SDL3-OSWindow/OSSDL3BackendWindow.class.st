@@ -111,28 +111,30 @@ OSSDL3BackendWindow >> convertCursor: aCursor withMask: aMask andScale: aScale [
 OSSDL3BackendWindow >> destroy [
 	"Destroy the backend window and release its resources, including any associated GPU device and callbacks."
 
-	sdlWindow ifNotNil: [
-		| cleanup |
-		cleanup := [
-			renderer ifNotNil: [
-				renderer destroy.
-				renderer := nil ].
+	self isValid ifTrue: [
+		OSPlatform current osSDL3Platform
+			duringHideOrDestroyOf: self
+			do: [ self unregisterAndDestroyResources ] ].
 
-			currentCursor ifNotNil: [
-				currentCursor destroy.
-				currentCursor := nil ].
-			currentDraggableCallback := nil. "Callback will be collected by GC"
-
-			sdlWindow destroy.
-			sdlWindow := nil ].
-
-		"Unregister from the owning driver under RegistryMutex so concurrent event delivery cannot use freed handles."
-		driver
-			ifNotNil: [ driver unregisterWindowWithId: sdlWindow id during: cleanup ]
-			ifNil: [ cleanup value ] ].
-
+	sdlWindow := nil.
 	driver := nil.
 	osWindow := nil
+]
+
+{ #category : 'deleting' }
+OSSDL3BackendWindow >> destroyResources [
+
+	renderer ifNotNil: [
+		renderer destroy.
+		renderer := nil ].
+
+	currentCursor ifNotNil: [
+		currentCursor destroy.
+		currentCursor := nil ].
+	currentDraggableCallback := nil. "Callback will be collected by GC"
+
+	sdlWindow destroy.
+	sdlWindow := nil
 ]
 
 { #category : 'accessing' }
@@ -190,13 +192,16 @@ OSSDL3BackendWindow >> gpuDevice: aGPUDevice [
 OSSDL3BackendWindow >> hasInputFocus [
 	"Answer true if the window has input focus."
 
-	^ sdlWindow hasInputFocus
+	^ self isValid and: [ sdlWindow hasInputFocus ]
 ]
 
 { #category : 'accessing' }
 OSSDL3BackendWindow >> hide [
 
-	sdlWindow hide
+	self isValid ifFalse: [ ^ self ].
+	OSPlatform current osSDL3Platform
+		duringHideOrDestroyOf: self
+		do: [ sdlWindow hide ]
 ]
 
 { #category : 'accessing' }
@@ -450,6 +455,15 @@ OSSDL3BackendWindow >> title: aString [
 	"Set the window title to aString."
 
 	sdlWindow title: aString
+]
+
+{ #category : 'deleting' }
+OSSDL3BackendWindow >> unregisterAndDestroyResources [
+	"Unregister from the owning driver under RegistryMutex so concurrent event delivery cannot use freed handles."
+
+	driver
+		ifNotNil: [ driver unregisterWindowWithId: sdlWindow id during: [ self destroyResources ] ]
+		ifNil: [ self destroyResources ]
 ]
 
 { #category : 'events' }
